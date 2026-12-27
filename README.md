@@ -12,6 +12,65 @@ Try the agent: email **itsaaravmodi+uarb@gmail.com**, for example "Can you send 
 for M12205?". It replies with the documents, zipped, usually within a few minutes.
 
 
+## Architecture diagram
+
+```mermaid
+flowchart TD
+
+subgraph group_email_intake["Email intake"]
+  node_mail_poller["Mail poller<br/>[mail.py]"]
+  node_request_parser["Request parser<br/>[request.py]"]
+  node_reply_links["Reply links<br/>[links.py]"]
+end
+
+subgraph group_agent_core["Agent core"]
+  node_agent_orchestrator["Agent orchestrator<br/>[agent.py]"]
+  node_terminal_cli["Terminal CLI<br/>[cli.py]"]
+end
+
+subgraph group_site_access["Site access"]
+  node_playwright_site_driver["Playwright site driver<br/>[site.py]"]
+  node_reply_builder["Reply builder<br/>[reply.py]"]
+end
+
+node_requester(("Requester"))
+node_gmail_inbox{{"Gmail inbox"}}
+node_uarb_webdirect{{"UARB WebDirect"}}
+
+node_requester -->|"sends request"| node_gmail_inbox
+node_gmail_inbox -->|"polls inbox"| node_mail_poller
+node_mail_poller -->|"parses request"| node_request_parser
+node_mail_poller -->|"runs request"| node_agent_orchestrator
+node_terminal_cli -->|"runs request"| node_agent_orchestrator
+node_agent_orchestrator -->|"fetches matters"| node_playwright_site_driver
+node_playwright_site_driver -->|"reads documents"| node_uarb_webdirect
+node_agent_orchestrator -->|"builds reply"| node_reply_builder
+node_mail_poller -->|"sends documents"| node_requester
+node_mail_poller -->|"serves download links"| node_reply_links
+
+click node_mail_poller "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/mail.py"
+click node_request_parser "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/request.py"
+click node_reply_links "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/links.py"
+click node_agent_orchestrator "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/agent.py"
+click node_terminal_cli "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/cli.py"
+click node_playwright_site_driver "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/site.py"
+click node_reply_builder "https://github.com/aaravhmodi/uarb-document-agent/blob/main/uarb_agent/reply.py"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_mail_poller,node_request_parser,node_reply_links toneBlue
+class node_agent_orchestrator,node_terminal_cli toneAmber
+class node_playwright_site_driver,node_reply_builder,node_requester toneMint
+class node_gmail_inbox,node_uarb_webdirect toneIndigo
+```
+
+Drawn from the code by [GitDiagram](https://gitdiagram.com/aaravhmodi/uarb-document-agent), where you can explore it.
+
 ## How I worked on it
 
 1. **I split the brief into the parts it listed.** Email in, website navigation, document
